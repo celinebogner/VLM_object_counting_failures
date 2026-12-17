@@ -134,3 +134,35 @@ def draw(centers, radii, canvas_size):
         drawer.ellipse(bounding_box, fill="black")
 
     return image
+
+def make_record(condition, rep, centers, radii, seed):
+    """Package stimulus information into a metadata dictionary.
+
+    Args:
+        condition: experimental condition
+        rep: repetition number
+        centers: (n, 2) array of dot centers
+        radii: array of dot radii
+        seed: seed sequence [condition_idx, n, rep]
+
+    Returns:
+        Dictionary containing stimulus metadata
+    """
+    n = len(centers)
+    image_id = f"{condition}_n{n:02d}_r{rep:02d}"
+    file = f"images/{image_id}.png"
+
+    centers = centers.tolist()
+    radii = radii.tolist()
+
+    record = {
+        "image_id": image_id,
+        "file": file,
+        "condition": condition,
+        "n": n,
+        "centers": centers,
+        "radii": radii,
+        "seed": list(seed)
+    }
+
+    return record
