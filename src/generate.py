@@ -13,7 +13,7 @@ MAX_TRIES = 1000
 FIXED_RADIUS = 20
 TOTAL_AREA = 10 * np.pi * FIXED_RADIUS**2
 
-N_REPS = 2
+N_REPS = 10
 CONDITIONS = ["size", "area"]
 
 # Output directories
