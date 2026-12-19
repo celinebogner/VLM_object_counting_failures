@@ -1,0 +1,11 @@
+condition,variable,rho,p,constant
+area,total_area,,,True
+area,mean_radius,-0.9999999999999999,0.0,False
+area,hull_area,0.8543161106336186,1.8013353056842788e-52,False
+area,density,0.27085237210550817,0.00023550198518090964,False
+area,mean_nn_dist,-0.9169155453036586,6.325008816773119e-77,False
+size,total_area,0.9999999999999999,0.0,False
+size,mean_radius,,,True
+size,hull_area,0.8667016849308276,1.1817276136777845e-55,False
+size,density,0.17512591499895008,0.01870325991984681,False
+size,mean_nn_dist,-0.8099222092602192,1.968930449377508e-45,False
