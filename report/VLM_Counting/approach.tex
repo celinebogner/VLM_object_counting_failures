@@ -1,0 +1,122 @@
+% ============================================================
+% Section 4: Approach (body only)
+% In main.tex, keep \section{Approach}\label{sec:approach} and replace the
+% comment lines under it with:  \input{approach}
+% ============================================================
+
+A controlled synthetic counting task was designed to investigate the relationship between object localization and numerical reporting in Molmo2-4B. The approach consisted of four principal components: synthetic stimulus generation, model inference under two prompting conditions, structured response extraction, and geometric evaluation of predicted point locations. Ground-truth geometric information was retained for each stimulus, allowing numerical accuracy and object localization to be evaluated separately.
+
+\subsection{Stimulus Representation and Generation}
+\label{sec:stimuli}
+
+A dataset of 400 synthetic images was generated, each consisting of nonoverlapping black circles on a white, $512 \times 512$-pixel RGB canvas. Numerosity ranged from 1 to 20, with ten independently generated images per numerosity in each of two stimulus conditions. Each image was associated with a structured metadata record containing a unique identifier, stimulus condition, ground-truth numerosity, dot center coordinates, dot radii, and random seed. For a stimulus containing $n$ dots, the centers were represented as an $n \times 2$ array of Cartesian coordinates, and the radii were represented as a length-$n$ vector.
+
+Two stimulus conditions were constructed to examine the potential contribution of continuous visual features to numerical judgments. In the fixed-radius condition, the radius of each dot was held constant at 20 pixels, such that aggregate dot area increased linearly with numerosity. In the fixed-total-area condition, nominal aggregate dot area was held constant at $4000\pi$ square pixels by defining the radius of each dot as
+\[
+r(n) = \sqrt{\frac{4000}{n}}.
+\]
+Consequently, individual dot radius decreased as numerosity increased, ranging from approximately 63.2 pixels at $n = 1$ to 14.1 pixels at $n = 20$. Both conditions used a radius of 20 pixels at $n = 10$. Representative stimuli from both conditions are shown in Figure~\ref{fig:stimuli}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{contact_sheet.png}
+  \caption{Example stimuli at $n = 1, 5, 10, 15, 20$. Top: fixed radius (20 px).
+  Bottom: fixed total area ($4000\pi$ px$^2$).}
+  \label{fig:stimuli}
+\end{figure}
+
+Dot locations were generated using a sequential rejection-sampling algorithm. For each dot $i$ with radius $r_i$, a candidate center was sampled uniformly within the permissible region of the canvas:
+\[
+x_i,\, y_i \sim \mathcal{U}(m + r_i,\; L - m - r_i),
+\]
+where $L = 512$ is the canvas dimension and $m = 20$ is the minimum distance between a dot boundary and the canvas edge. A candidate was accepted only if its Euclidean distance from every previously placed dot $j$ satisfied
+\[
+\lVert \mathbf{c}_i - \mathbf{c}_j \rVert_2 \geq r_i + r_j + g,
+\]
+where $g = 5$ pixels is the minimum permitted separation between dot boundaries. Invalid candidates were discarded and resampled, with a maximum of 1,000 placement attempts per dot. If a valid placement could not be obtained, stimulus generation terminated with an error.
+
+Each stimulus was generated using a deterministic random seed constructed from its condition index, numerosity, and repetition index. Following placement, a separate validation function verified that all pairwise separation and boundary constraints were satisfied. Validated circles were rendered using Pillow, and their geometric parameters were preserved in a JSON Lines metadata file.
+
+To characterize potential visual confounds, five continuous stimulus features were additionally calculated: nominal aggregate dot area, mean dot radius, convex hull area of the dot centers, density defined as numerosity divided by convex hull area, and mean nearest-neighbor distance. Convex hull area and density were evaluated for $n \geq 3$, and mean nearest-neighbor distance was evaluated for $n \geq 2$. Spearman's rank correlation coefficient was used to quantify the association between each feature and numerosity within each stimulus condition (Table~\ref{tab:confounds}). This analysis was included because controlling aggregate dot area does not necessarily eliminate other continuous visual cues associated with numerosity.
+
+% Table placed here because the paragraph above describes it.
+% It can move to Section 5 (stimulus validation) without other changes: \ref works anywhere.
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Feature & Fixed radius & Fixed total area \\
+    \midrule
+    Total dot area                 & 1.00     & constant \\
+    Dot radius                     & constant & $-1.00$ \\
+    Convex hull area               & 0.87     & 0.85 \\
+    Mean nearest-neighbor distance & $-0.81$  & $-0.92$ \\
+    Density ($n$ / hull area)      & 0.18     & 0.27 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Spearman correlation of each stimulus feature with $n$ (200 images per condition).
+  Hull area and density use $n \geq 3$; nearest-neighbor distance uses $n \geq 2$.}
+  \label{tab:confounds}
+\end{table}
+
+\subsection{Model and Prompting Procedure}
+\label{sec:model}
+
+All inference was performed using the publicly available Molmo2-4B model \citep{clark2026molmo2} through the Hugging Face Transformers framework \citep{wolf2020transformers}. The model and processor were loaded from a fixed repository revision to ensure consistency across experimental trials. Inference was conducted in Google Colab using an NVIDIA L4 GPU, bfloat16 precision, greedy decoding, and a maximum generation length of 1,024 new tokens.
+
+Each stimulus was presented to the model under two prompting conditions:
+\begin{itemize}
+  \item \textbf{Direct counting:} ``No pointing: How many dots are there in the image?''
+  \item \textbf{Point-then-count:} ``How many dots are there in the image? Point to them and output the total count.''
+\end{itemize}
+
+The explicit prohibition of pointing in the direct-counting prompt was included to prevent the model from spontaneously adopting a point-based response format. To distinguish direct numerical reporting from responses containing an explicit enumeration procedure, a response-format criterion was established before examining the experimental results: the numerical answer must precede any additional description or explanation. All 400 direct-counting responses satisfied this criterion. In the point-then-count condition, the model was instructed to explicitly localize individual dots and subsequently report their total number.
+
+Each image-prompt pair was submitted independently, without preceding conversational context. An initial pilot experiment consisting of 20 images and 40 model calls was conducted to verify prompt compliance, response parsing, coordinate interpretation, and computational requirements. Inference was subsequently extended to the remaining 60 images from the first two repetitions of each numerosity and stimulus condition. The resulting 160 responses were examined before inference was extended to the full dataset. During this intermediate validation stage, the numerical parser was revised to accommodate an additional response formulation containing the word ``visible.'' All responses were subsequently re-parsed from the preserved raw text, without modifying or repeating any model calls.
+
+Pilot and intermediate-stage responses were retained in the final dataset. The remaining inference calls were performed in a fixed shuffled order using a random seed of zero, supporting reproducible execution and resumption of interrupted runs. Raw model responses, the pinned model revision, and inference settings were preserved for subsequent analysis.
+
+\subsection{Response Representation and Parsing}
+\label{sec:parsing}
+
+Model responses were converted from generated text into structured numerical and spatial representations using a custom parsing procedure. Numerical answers were extracted from both integer digits and number words, with priority given to expressions explicitly identifying the total count. Point-coordinate tags were removed before numerical extraction to prevent coordinate values or point identifiers from being incorrectly interpreted as numerical answers. Parsed counts were classified as valid, missing, or ambiguous.
+
+For point-then-count responses, predicted locations were additionally extracted as indexed coordinate tuples. Molmo represents spatial locations on a normalized coordinate scale from 0 to 1,000. Predicted coordinates were therefore transformed into the original image coordinate system according to
+\[
+x_{\mathrm{pixel}} = \frac{x_{\mathrm{norm}}}{1000}\, W,
+\qquad
+y_{\mathrm{pixel}} = \frac{y_{\mathrm{norm}}}{1000}\, H,
+\]
+where $W$ and $H$ denote the original image width and height, respectively.
+
+The explicitly stated numerical answer and the number of predicted points were retained as separate variables. The stated count was never inferred from the number of extracted points. This distinction allowed numerical reporting errors to be identified independently of localization errors, including cases in which a model might correctly localize individual objects but incorrectly report their total number.
+
+\subsection{Spatial Matching Algorithm}
+\label{sec:matching}
+
+Predicted point locations were evaluated against the ground-truth dot geometry using a constrained one-to-one assignment procedure. For a stimulus containing $n$ ground-truth dots and $k$ predicted points, an $n \times k$ distance matrix was constructed, with entries
+\[
+D_{ij} = \lVert \mathbf{c}_i - \mathbf{p}_j \rVert_2,
+\]
+where $\mathbf{c}_i$ denotes the center of ground-truth dot $i$ and $\mathbf{p}_j$ denotes predicted point $j$. A predicted point was considered geometrically eligible for assignment to a dot only if
+\[
+D_{ij} \leq r_i,
+\]
+where $r_i$ is the radius of the corresponding dot.
+
+A cost matrix was constructed using Euclidean distances for eligible assignments and prohibitively large costs for ineligible assignments. Additional dummy columns permitted ground-truth dots to remain unmatched. The cost of a dummy assignment was greater than any eligible distance but smaller than the cost of an ineligible assignment. Given the nonoverlapping stimulus geometry, this ensured that a dot was left unmatched only when no eligible predicted point was available.
+
+The resulting linear assignment problem \citep{kuhn1955hungarian} was solved using SciPy's \texttt{linear\_\allowbreak sum\_\allowbreak assignment} function \citep{virtanen2020scipy}, which minimizes the total assignment cost subject to one-to-one matching constraints. This prevented multiple predicted points from receiving credit for localizing the same ground-truth object.
+
+Each localization outcome was classified as a hit, miss, duplicate, or false point. A hit corresponded to a valid assignment between a predicted point and a ground-truth dot, whereas a miss corresponded to an unmatched ground-truth dot. Unmatched predicted points falling within a ground-truth dot were classified as duplicates, and predicted points falling outside all ground-truth dots were classified as false points.
+
+For each valid assignment, localization error was normalized by the radius of the corresponding dot:
+\[
+d_{\mathrm{norm}} = \frac{D_{ij}}{r_i}.
+\]
+A normalized distance of zero indicates localization at the dot center, while a value of one indicates localization at its boundary. This normalization allowed spatial precision to be compared across stimuli containing dots of different sizes. The consistency of the resulting classifications was verified by ensuring that hits and misses accounted for all ground-truth dots, and that hits, duplicates, and false points accounted for all predicted locations.
+
+\subsection{Implementation and Reproducibility}
+\label{sec:implementation}
+
+Reproducibility was supported through deterministic stimulus generation, a pinned model revision, greedy decoding, recorded inference settings, preservation of raw model responses, and automated data-integrity checks. These procedures provided a consistent framework for independently evaluating numerical reporting and spatial localization across both stimulus conditions. The implementation utilized the publicly available pretrained Molmo2-4B model through Hugging Face Transformers \citep{wolf2020transformers}, along with PyTorch \citep{paszke2019pytorch}, NumPy \citep{harris2020numpy}, SciPy \citep{virtanen2020scipy}, pandas \citep{mckinney2010pandas}, Pillow, and Matplotlib \citep{hunter2007matplotlib}. About 1,300 non-blank lines of code were written in total.

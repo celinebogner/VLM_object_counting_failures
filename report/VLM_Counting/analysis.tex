@@ -1,0 +1,62 @@
+% ============================================================
+% Section: Analysis (body only)
+% In main.tex: \section{Analysis}\label{sec:analysis} then \input{analysis}
+% ============================================================
+
+Direct-counting accuracy declined with increasing numerosity, with errors predominantly consisting of small overcounts (RQ1). Point-then-count substantially outperformed direct numerical reporting within the same model and stimulus set (RQ2). The combined numerical and localization results weaken a general visual individuation failure account but do not clearly distinguish biased approximate estimation from enumeration or numerical readout failure (RQ3).
+
+\subsection{Effect of Response Format}
+\label{sec:format}
+
+The most pronounced experimental result was the difference in counting accuracy between prompting conditions. Because both conditions were evaluated using the same model and identical stimuli, differences in model architecture, parameters, and stimulus composition were eliminated from the comparison. Furthermore, all direct-counting responses satisfied the prespecified answer-first criterion, establishing that no explicit textual enumeration procedure preceded the numerical answer.
+
+Three alternative explanations remain for the superior performance of point-then-count. First, approximately 30\% of the image-only pretraining mixture described by \citet{clark2026molmo2} consists of pointing datasets. Performance may therefore partly reflect familiarity with this response format. Second, because the stated total always equaled the number of predicted points, the numerical answer may have been derived directly from the final point index. Third, generating point coordinates before reporting a count provides additional autoregressive computation, potentially offering benefits analogous to those associated with intermediate reasoning tokens in chain-of-thought prompting \citep{wei2022chain}.
+
+The present experimental design cannot isolate these contributions. It establishes a substantial association between response format and counting accuracy without identifying the mechanism responsible for that difference.
+
+\subsection{Approximate Numerical Estimation}
+\label{sec:estimation}
+
+Under scalar variability, approximate numerical estimation predicts response variability that increases proportionally with numerosity, resulting in an approximately constant coefficient of variation \citep{whalen1999nonverbal}. An unbiased estimation account would additionally predict responses distributed around the true numerosity.
+
+The observed error distribution contrasts with an unbiased estimation account: approximately 86\% of incorrect direct-counting responses were overcounts, and no undercount exceeded one dot in magnitude. This positive bias also contrasts with the underestimation observed in some uncalibrated human numerical estimation tasks \citep{izard2008calibrating}.
+
+Nevertheless, several observations remain compatible with approximate estimation. Error magnitude increased modestly with numerosity: the proportion of one-dot errors declined from 100\% to approximately 81\%, maximum absolute error increased from one to three dots, and conditional mean absolute error increased from 1.00 to 1.21 dots. A sufficiently small Weber fraction could produce predominantly one-dot errors within the numerosity range examined. Furthermore, the increasing positive signed error at larger numerosities is compatible with a proportional overestimation bias. Human numerical estimation studies demonstrate that the direction of estimation bias can depend on calibration \citep{izard2008calibrating}.
+
+The CV provides only a limited test of scalar variability in the present experiment for two reasons. First, it measures dispersion around the mean response rather than deviation from the ground truth. A model that consistently overcounts by one dot would exhibit a CV of zero despite producing exclusively incorrect responses. Second, inference was performed using greedy decoding, with each stimulus evaluated once per prompting condition. The observed variability consequently reflects differences in responses across independently generated spatial configurations at a fixed numerosity, rather than trial-to-trial variability across repeated judgments of an identical stimulus. This distinction limits direct comparison with scalar variability in human numerical estimation.
+
+The results therefore weaken an unbiased approximate estimation account but remain compatible with biased approximate estimation.
+
+\subsection{Individuation Failure}
+\label{sec:individuation}
+
+An individuation-based explanation attributes counting errors to difficulties in representing objects as distinct entities, a process considered important for accurate enumeration in human numerical cognition \citep{trick1994small}.
+
+The localization results provide evidence against a general inability to individuate the experimental stimuli. All 4,200 ground-truth dots (the total across all 400 images) were successfully matched to distinct predicted points, with no missed dots, duplicate points, or false points. Median localization error was approximately 8.5\% of the corresponding dot radius. Accurate localization was maintained even for the smallest dots, with radii of approximately 14 pixels, and the largest numerosities examined.
+
+Failures to detect or distinguish individual objects would ordinarily be expected to produce undercounting. However, undercounts constituted only approximately 14\% of incorrect direct responses, and none exceeded one dot in magnitude. Repeated enumeration of individual objects could instead produce overcounts, although the direct numerical outputs do not distinguish repeated counting from a positively biased numerical readout.
+
+Successful localization under the point-then-count prompt demonstrates the model's capacity to distinguish individual dots under that response format. It does not establish that equivalent object-level representations are formed or maintained during direct counting. Thus, a general visual individuation limitation is weakened, while format-dependent individuation or tracking failures remain possible.
+
+\subsection{Enumeration or Numerical Readout Failure}
+\label{sec:readout}
+
+Accurate spatial localization, predominantly small positive errors, and sensitivity to response format are compatible with failures of enumeration or numerical readout. Under this account, individual objects may be visually distinguishable but incorrectly tracked, accumulated, or translated into a numerical response. Explicit pointing could provide an alternative procedure in which objects are sequentially represented and the total is derived from the resulting point sequence.
+
+However, these observations are also compatible with a model that relies on biased approximate estimation during direct counting and explicit enumeration during point-then-count. Such an account could explain both the increase in error frequency and magnitude with numerosity and the elimination of errors under the pointing prompt. Although direct responses contained no explicit enumeration before the numerical answer, the absence of such text does not exclude enumeration within the model's internal computations.
+
+The present behavioral measurements therefore do not clearly distinguish biased approximate estimation from enumeration or numerical readout failure. Identifying the mechanism responsible for direct-counting errors would require additional experimental manipulations that yield distinct predictions under these accounts.
+
+\subsection{Performance Across Numerosity}
+\label{sec:numerosity}
+
+Direct counting was error-free for numerosities 1--5, with the first errors occurring at $n = 6$. This pattern qualitatively resembles human subitizing \citep{kaufman1949discrimination}, although the observed error-free range exceeds the conventional human subitizing range of approximately four objects. Furthermore, response times were not evaluated, and accurate performance on small sets is compatible with all three candidate explanations.
+
+Although grouped accuracy declined with increasing numerosity, performance at individual numerosities was not strictly monotonic. Accuracy decreased from 90\% at $n = 12$ to 40\% at $n = 13$ and subsequently recovered to 55\% at $n = 20$. The magnitude of the former difference warrants further investigation, but the comparison was identified retrospectively among multiple adjacent numerosity pairs, each containing only twenty images. These fluctuations do not establish a discrete counting-capacity threshold.
+
+\subsection{Contribution of Continuous Visual Features}
+\label{sec:features}
+
+Direct-counting accuracy exhibited no consistent advantage for either stimulus condition, and confidence intervals overlapped across all numerosity ranges. This provides limited evidence against a dominant role for aggregate dot area or individual dot size under the tested conditions. However, fifty images per condition and numerosity range provide limited precision for resolving moderate differences, and overlapping confidence intervals do not establish equivalent performance.
+
+Furthermore, convex hull area and mean nearest-neighbor distance remained strongly associated with numerosity in both stimulus conditions (Table~\ref{tab:confounds}). Spatial extent and inter-object spacing therefore remain potential contributors to direct numerical judgments.

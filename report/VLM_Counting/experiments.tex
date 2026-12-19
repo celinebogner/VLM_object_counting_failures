@@ -1,0 +1,153 @@
+% ============================================================
+% Section: Experiments and Results (body only)
+% In main.tex: \section{Experiments and Results}\label{sec:experiments} then \input{experiments}
+% Figure files expected in figures/:
+%   counting_accuracy_by_range.pdf, numerical_counting_accuracy_ci.pdf,
+%   mean_signed_counting_error.pdf, cv_numerical_counting.pdf, point_prompt_centers.pdf
+% ============================================================
+
+\subsection{Experimental Design}
+\label{sec:design}
+
+The experimental design comprised two stimulus conditions, 20 numerosities, and ten repetitions per numerosity, yielding 400 unique images. Each image was evaluated under both prompting conditions, producing a total of 800 model responses.
+
+Numerical performance was evaluated using exact counting accuracy, signed error, absolute error, and relative absolute error. For a ground-truth numerosity $n$ and a stated count $\hat{n}$, these error measures were defined as
+\[
+e = \hat{n} - n,
+\qquad
+e_{\mathrm{abs}} = \lvert e \rvert,
+\qquad
+e_{\mathrm{rel}} = \frac{\lvert e \rvert}{n}.
+\]
+Proportions were reported with 95\% Wilson confidence intervals \citep{wilson1927probable}, which accommodate small sample sizes and proportions at or near zero and one. To summarize performance across numerosities, stimuli were grouped into four ranges: 1--5, 6--10, 11--15, and 16--20. Each range contained 50 images per stimulus condition, or 100 images when pooled across conditions.
+
+Response variability was quantified for the direct-counting prompt using the sample standard deviation (SD) and coefficient of variation (CV) of the stated counts at each numerosity and stimulus condition. The CV was calculated as
+\[
+\mathrm{CV} = \frac{s_{\hat{n}}}{\overline{\hat{n}}},
+\]
+where $s_{\hat{n}}$ and $\overline{\hat{n}}$ denote the sample standard deviation and mean of the ten stated counts, respectively.
+
+The answer-first response criterion was established before examination of the experimental results. The subsequent analysis of error magnitude conditional on incorrect responses across numerosity ranges was exploratory and was introduced after inspection of the initial results.
+
+\subsection{Stimulus Validation}
+\label{sec:validation}
+
+The continuous visual feature correlations reported in Table~\ref{tab:confounds} confirmed that nominal aggregate dot area and individual dot radius varied according to the intended stimulus manipulations. Aggregate dot area was constant in the fixed-total-area condition, while individual dot radius was constant in the fixed-radius condition.
+
+Convex hull area was strongly positively correlated with numerosity in both conditions ($\rho = 0.87$ and $0.85$ for fixed radius and fixed total area, respectively). Mean nearest-neighbor distance was strongly negatively correlated with numerosity ($\rho = -0.81$ and $-0.92$, respectively). Density exhibited comparatively weak positive correlations with numerosity ($\rho = 0.18$ and $0.27$, respectively).
+
+\subsection{Response Quality}
+\label{sec:quality}
+
+All 800 model responses contained valid, unambiguous numerical answers, and no response reached the maximum generation length of 1,024 tokens. All 400 direct-counting responses satisfied the prespecified answer-first criterion. Point coordinates were successfully extracted from all 400 point-then-count responses. In every point-then-count response, the explicitly stated numerical total equaled the number of extracted point locations.
+
+\subsection{Overall Counting Accuracy}
+\label{sec:overall}
+
+Under the direct-counting prompt, 294 of 400 responses were correct, yielding an overall accuracy of 73.5\% (95\% CI: 69.0--77.6\%). Under the point-then-count prompt, all 400 responses were correct, yielding an accuracy of 100\% (95\% CI: 99.0--100\%). The absolute difference in observed accuracy between the two prompting conditions was 26.5 percentage points.
+
+\subsection{Counting Accuracy by Numerosity}
+\label{sec:by_n}
+
+Counting accuracy across the four numerosity ranges is presented in Figure~\ref{fig:accuracy}. When pooled across stimulus conditions, direct-counting accuracy was 100\% for numerosities 1--5, 93\% for 6--10, 69\% for 11--15, and 32\% for 16--20. Point-then-count accuracy remained at 100\% across all numerosity ranges and both stimulus conditions.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{counting_accuracy_by_range.pdf}
+  \caption{Counting accuracy across four numerosity ranges for both prompting and stimulus conditions. Error bars represent 95\% Wilson confidence intervals, with 50 images per numerosity range, stimulus condition, and prompting condition. The two point-then-count curves overlap at 100\% accuracy.}
+  \label{fig:accuracy}
+\end{figure}
+
+Accuracy and mean signed error at individual numerosities are presented in Figure~\ref{fig:per_n}. The first direct-counting errors occurred at $n = 6$. Accuracy fluctuated across individual numerosities, including a decrease from 90\% at $n = 12$ to 40\% at $n = 13$, corresponding to two and twelve incorrect responses out of twenty, respectively. Between $n = 16$ and $n = 20$, the number of incorrect direct-counting responses ranged from 9 to 18 out of 20. Although accuracy was lowest at $n = 17$ within this range (10\%), it increased to 55\% at $n = 20$.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\linewidth]{numerical_counting_accuracy_ci.pdf}
+    \caption{Accuracy}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\linewidth]{mean_signed_counting_error.pdf}
+    \caption{Mean signed error}
+  \end{subfigure}
+  \caption{Counting accuracy (a) and mean signed counting error (b) as functions of ground-truth numerosity. Accuracy error bars represent 95\% Wilson confidence intervals. Each plotted value is calculated from ten images per stimulus and prompting condition. Positive signed errors indicate overcounting, and negative signed errors indicate undercounting.}
+  \label{fig:per_n}
+\end{figure}
+
+\subsection{Error Magnitude and Direction}
+\label{sec:errors}
+
+Of the 106 incorrect direct-counting responses, 91 (85.8\%) were overcounts and 15 (14.2\%) were undercounts. Overcounts comprised 76 errors of one dot, 14 errors of two dots, and one error of three dots. All 15 undercounts differed from the ground truth by exactly one dot. Consequently, 85.8\% of all incorrect responses also had an absolute error of one dot.
+
+The distribution of signed errors across numerosity ranges is presented in Table~\ref{tab:errors}. Seven errors occurred in the 6--10 range, 31 in the 11--15 range, and 68 in the 16--20 range. Among incorrect responses, the proportion of errors with an absolute magnitude of one dot decreased from 100\% in the 6--10 range to 93.5\% in the 11--15 range and 80.9\% in the 16--20 range. The maximum absolute error increased from one to two and three dots across these ranges, respectively.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+          & \multicolumn{4}{c}{Signed error $e$} & & & \\
+    \cmidrule(lr){2-5}
+    Range & $-1$ & $+1$ & $+2$ & $+3$ & Errors & $\lvert e \rvert = 1$ (\%) & Max $\lvert e \rvert$ \\
+    \midrule
+    1--5   & 0  & 0  & 0  & 0 & 0   & ---   & 0 \\
+    6--10  & 4  & 3  & 0  & 0 & 7   & 100.0 & 1 \\
+    11--15 & 4  & 25 & 2  & 0 & 31  & 93.5  & 2 \\
+    16--20 & 7  & 48 & 12 & 1 & 68  & 80.9  & 3 \\
+    \midrule
+    Total  & 15 & 76 & 14 & 1 & 106 & 85.8  & 3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Signed errors of direct-counting responses by numerosity range (100 responses per range, both stimulus conditions pooled). $\lvert e \rvert = 1$ gives the percentage of incorrect responses that were off by exactly one dot. No other signed error values occurred.}
+  \label{tab:errors}
+\end{table}
+
+Mean absolute error conditional on an incorrect response was 1.00, 1.07, and 1.21 dots across the three ranges containing errors. Mean relative absolute error, calculated across all responses within each range, was 0.009, 0.025, and 0.047, respectively. Mean signed error was positive in both stimulus conditions for the 11--15 and 16--20 ranges, but was slightly negative ($-0.08$) in the fixed-radius condition for the 6--10 range.
+
+\subsection{Response Variability}
+\label{sec:cv}
+
+Figure~\ref{fig:cv} presents the coefficient of variation of direct numerical responses as a function of numerosity. The CV was zero in both stimulus conditions for numerosities 1--5 and at several larger numerosities for which all ten responses within a condition were identical. Where responses varied, the CV ranged from 0.024 to 0.065.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.65\textwidth]{cv_numerical_counting.pdf}
+  \caption{Coefficient of variation of direct numerical responses as a function of ground-truth numerosity for both stimulus conditions. Each value is calculated from ten independently generated images at the corresponding numerosity and stimulus condition. A coefficient of variation of zero indicates identical stated counts across all ten images, irrespective of their correctness.}
+  \label{fig:cv}
+\end{figure}
+
+Mean CV values across the 6--10, 11--15, and 16--20 numerosity ranges were 0.026, 0.038, and 0.040, respectively, in the fixed-total-area condition, and 0.033, 0.029, and 0.045, respectively, in the fixed-radius condition. Each individual CV value was calculated from ten responses to independently generated stimuli at the corresponding numerosity and stimulus condition.
+
+\subsection{Comparison of Stimulus Conditions}
+\label{sec:conditions}
+
+Direct-counting accuracy for the fixed-radius and fixed-total-area conditions is summarized in Table~\ref{tab:conditions}. Both conditions achieved 100\% accuracy for numerosities 1--5. For the 6--10 range, accuracy was 92\% and 94\% in the fixed-radius and fixed-total-area conditions, respectively. The largest observed difference occurred in the 11--15 range, with accuracies of 76\% (95\% CI: 63--86\%) and 62\% (95\% CI: 48--74\%), respectively. For the 16--20 range, accuracy was 30\% and 34\%, respectively. The corresponding confidence intervals overlapped between stimulus conditions in all four numerosity ranges.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Range & Fixed radius & Fixed total area \\
+    \midrule
+    1--5   & 100 (93--100) & 100 (93--100) \\
+    6--10  & 92 (81--97)   & 94 (84--98) \\
+    11--15 & 76 (63--86)   & 62 (48--74) \\
+    16--20 & 30 (19--44)   & 34 (22--48) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Direct-counting accuracy (\%) by numerosity range and stimulus condition, with 95\% Wilson confidence intervals in parentheses (50 images per cell). Point-then-count accuracy was 100\% in every cell and is omitted.}
+  \label{tab:conditions}
+\end{table}
+
+\subsection{Spatial Localization}
+\label{sec:localization}
+
+Across the 400 point-then-count responses, a total of 4,200 point locations were extracted and evaluated against the ground-truth stimulus geometry. All 4,200 predicted points were successfully matched to distinct ground-truth dots, yielding a point-level hit rate of 100\% (95\% Wilson CI: 99.91--100\%). No missed dots, duplicate points, or false points were observed. The point-level confidence interval is reported descriptively, as points within an individual stimulus are not necessarily independent observations.
+
+The distribution of normalized distances between predicted points and their corresponding dot centers is presented in Figure~\ref{fig:localization}. Median normalized distance was 0.085 in the fixed-total-area condition and 0.084 in the fixed-radius condition. Maximum normalized distances were 0.42 and 0.34, respectively. Thus, every predicted point was located within 42\% of the radius of its corresponding dot, measured from the dot center. Median normalized localization distance exhibited no clear systematic trend across numerosities in either stimulus condition.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{point_prompt_centers.pdf}
+  \caption{Distribution of normalized point-to-center distances (left) and median normalized distance as a function of numerosity (right) for both stimulus conditions. Distances are normalized by the radius of the corresponding ground-truth dot, such that zero represents the dot center and one represents its boundary. All 4,200 predicted points were successfully matched to ground-truth dots.}
+  \label{fig:localization}
+\end{figure}
